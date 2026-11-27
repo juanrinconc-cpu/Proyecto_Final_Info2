@@ -12,29 +12,23 @@ private:
     int cantidadGuerrilleros;
     int cantidadCampesinos;
     int victimasCiviles;
-
-    // Contenedor STL que conserva la informacion de las victimas
-    vector<string> historiasVictimas;
-
+    vector<string> historiasVictimas; // Contenedor STL que conserva la informacion de las victimas
     void procesarDisparoJugador();
     void procesarDanio();
     void registrarVictima(Campesino *campesino);
 
 protected:
-    // Redefinicion de los metodos virtuales puros de Nivel
-    void procesarEventos(double tiempo) override;
+    void procesarEventos(double tiempo) override; // Redefinicion de los metodos virtuales puros de Nivel
     void procesarColisiones() override;
     void verificarResultado() override;
     void actualizarObjetivo() override;
 
 public:
     NivelMilitar(Grafica *grafica, Sonidos *sonidos, double ancho, double alto, double suelo);
-
     void iniciar() override;
-
     int getGuerrillerosRestantes();
     int getVictimasCiviles();
-
+    int getGuerrillerosDerrotados();
     const vector<string> &getHistoriasVictimas();
 };
 

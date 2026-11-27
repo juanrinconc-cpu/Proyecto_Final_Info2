@@ -12,10 +12,13 @@ SOURCES += \
     campesino.cpp \
     controles.cpp \
     entidad.cpp \
+    estadistica.cpp \
     fisica.cpp \
     generador.cpp \
     graficas.cpp \
     guerrillero.cpp \
+    historia.cpp \
+    juego.cpp \
     main.cpp \
     militar.cpp \
     nivel.cpp \
@@ -29,10 +32,13 @@ HEADERS += \
     campesino.h \
     controles.h \
     entidad.h \
+    estadistica.h \
     fisica.h \
     generador.h \
     graficas.h \
     guerrillero.h \
+    historia.h \
+    juego.h \
     militar.h \
     nivel.h \
     nivelcampesino.h \

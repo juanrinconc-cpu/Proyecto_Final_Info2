@@ -1,7 +1,11 @@
 #include <QApplication>
+#include "juego.h"
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]){
     QApplication a(argc, argv);
-    return QApplication::exec();
+
+    Juego juego;
+    juego.iniciar();
+
+    return a.exec();
 }

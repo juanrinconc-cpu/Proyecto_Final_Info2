@@ -152,6 +152,12 @@ int NivelMilitar::getGuerrillerosRestantes(){
     return restantes;
 }
 
+int NivelMilitar::getGuerrillerosDerrotados(){
+    return cantidadGuerrilleros - getGuerrillerosRestantes();
+}
+
+
+
 int NivelMilitar::getVictimasCiviles(){
     return victimasCiviles;
 }
