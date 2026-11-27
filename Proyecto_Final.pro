@@ -18,6 +18,9 @@ SOURCES += \
     guerrillero.cpp \
     main.cpp \
     militar.cpp \
+    nivel.cpp \
+    nivelcampesino.cpp \
+    nivelmilitar.cpp \
     personaje.cpp \
     sonidos.cpp
 
@@ -31,6 +34,9 @@ HEADERS += \
     graficas.h \
     guerrillero.h \
     militar.h \
+    nivel.h \
+    nivelcampesino.h \
+    nivelmilitar.h \
     personaje.h \
     sonidos.h
 
