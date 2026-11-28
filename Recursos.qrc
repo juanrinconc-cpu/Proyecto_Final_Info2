@@ -1,0 +1,24 @@
+<RCC>
+    <qresource prefix="/imagenes">
+        <file alias="proyectil.png">bala.png</file>
+        <file alias="campesino_agachado.png">Campesino agachado.png</file>
+        <file alias="campesino_caminando.png">Campesino caminando.png</file>
+        <file alias="campesino.png">Campesino lateral.png</file>
+        <file alias="campesino_saltando.png">Campesino saltando.png</file>
+        <file alias="fondo_campesino.png">Escena campesino.png</file>
+        <file alias="fondo_militar.png">Escena militar.png</file>
+        <file alias="guerrillero_agachado.png">Guerrillero agachado.png</file>
+        <file alias="guerrillero_caminando.png">Guerrillero caminando.png</file>
+        <file alias="guerrillero_disparando.png">Guerrillero disparando.png</file>
+        <file alias="guerrillero.png">Guerrillero lateral.png</file>
+        <file alias="guerrillero_saltando.png">Guerrillero Saltando.png</file>
+        <file alias="menu.png">Menu.png</file>
+        <file alias="militar_agachado.png">Militar Agachado.png</file>
+        <file alias="militar_caminando.png">Militar caminando.png</file>
+        <file alias="militar_disparando.png">Militar disparando.png</file>
+        <file alias="militar.png">Militar lateral.png</file>
+        <file alias="militar_saltando.png">Militar Saltando.png</file>
+        <file alias="mula.png">Mula.png</file>
+        <file alias="alimentos.png">alimentos.png</file>
+    </qresource>
+</RCC>

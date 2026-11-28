@@ -35,19 +35,27 @@ void Juego::iniciar(){
     mostrarIntroduccion();
     mostrarMenu();
 }
-
 void Juego::cargarRecursos(){
     grafica->cargarImagen("campesino", ":/imagenes/campesino.png");
     grafica->cargarImagen("campesino_agachado", ":/imagenes/campesino_agachado.png");
+    grafica->cargarImagen("campesino_caminando", ":/imagenes/campesino_caminando.png");
+    grafica->cargarImagen("campesino_saltando", ":/imagenes/campesino_saltando.png");
 
     grafica->cargarImagen("militar", ":/imagenes/militar.png");
     grafica->cargarImagen("militar_agachado", ":/imagenes/militar_agachado.png");
+    grafica->cargarImagen("militar_caminando", ":/imagenes/militar_caminando.png");
+    grafica->cargarImagen("militar_saltando", ":/imagenes/militar_saltando.png");
+    grafica->cargarImagen("militar_disparando", ":/imagenes/militar_disparando.png");
 
     grafica->cargarImagen("guerrillero", ":/imagenes/guerrillero.png");
     grafica->cargarImagen("guerrillero_agachado", ":/imagenes/guerrillero_agachado.png");
+    grafica->cargarImagen("guerrillero_caminando", ":/imagenes/guerrillero_caminando.png");
+    grafica->cargarImagen("guerrillero_saltando", ":/imagenes/guerrillero_saltando.png");
+    grafica->cargarImagen("guerrillero_disparando", ":/imagenes/guerrillero_disparando.png");
 
     grafica->cargarImagen("alimento", ":/imagenes/alimento.png");
     grafica->cargarImagen("proyectil", ":/imagenes/proyectil.png");
+    grafica->cargarImagen("mula", ":/imagenes/mula.png");
 
     sonidos->cargarEfecto("salto", "qrc:/sonidos/salto.wav");
     sonidos->cargarEfecto("disparo", "qrc:/sonidos/disparo.wav");
@@ -62,24 +70,26 @@ void Juego::mostrarMenu(){
     eliminarNivel();
 
     grafica->limpiarEscena();
-    grafica->actualizarSalud(0, 0);
-    grafica->actualizarObjetivo("");
 
     QGraphicsScene *escena = grafica->getEscena();
 
-    grafica->actualizarSalud(0, 0);
+    QList<QGraphicsItem*> elementos = escena->items();
 
-    escena->setBackgroundBrush(QBrush(QColor(40, 55, 45)));
+    for (auto elemento : elementos){
+        elemento->hide();
+    }
+
+    grafica->establecerFondo(":/imagenes/menu.png");
 
     QGraphicsTextItem *titulo = escena->addText("MEMORIAS DEL CONFLICTO");
 
-    titulo->setFont(QFont("Arial", 28, QFont::Bold));
-    titulo->setDefaultTextColor(Qt::white);
-    titulo->setPos((ancho - titulo->boundingRect().width()) / 2, 55);
+    titulo->setFont(QFont("Georgia", 32, QFont::Bold));
+    titulo->setDefaultTextColor(QColor(245, 235, 210));
+    titulo->setPos((ancho - titulo->boundingRect().width()) / 2, 45);
 
     QGraphicsTextItem *subtitulo = escena->addText("Dos perspectivas, una realidad");
 
-    subtitulo->setFont(QFont("Arial", 16));
+    subtitulo->setFont(QFont("Georgia", 16));
     subtitulo->setDefaultTextColor(Qt::white);
     subtitulo->setPos((ancho - subtitulo->boundingRect().width()) / 2, 110);
 
@@ -95,12 +105,29 @@ void Juego::mostrarMenu(){
     for (unsigned long long i = 0; i < opciones.size(); i++){
         QPushButton *boton = new QPushButton(opciones[i]);
 
-        boton->setFixedSize(280, 45);
-        boton->setFont(QFont("Arial", 12));
+        boton->setFixedSize(300, 45);
+        boton->setFont(QFont("Georgia", 12));
+
+        boton->setStyleSheet(
+            "QPushButton{"
+            "background-color: rgba(35, 45, 30, 210);"
+            "color: rgb(245, 235, 210);"
+            "border: 1px solid rgb(175, 160, 120);"
+            "border-radius: 5px;"
+            "}"
+
+            "QPushButton:hover{"
+            "background-color: rgba(90, 100, 65, 230);"
+            "}"
+
+            "QPushButton:pressed{"
+            "background-color: rgb(50, 60, 35);"
+            "}"
+            );
 
         QGraphicsProxyWidget *elemento = escena->addWidget(boton);
 
-        elemento->setPos((ancho - 280) / 2, 180 + i * 60);
+        elemento->setPos((ancho - 300) / 2, 180 + i * 60);
 
         if (i == 0){
             connect(boton, &QPushButton::clicked, this, &Juego::iniciarCampesino, Qt::QueuedConnection);
@@ -122,7 +149,6 @@ void Juego::mostrarMenu(){
         }
     }
 }
-
 void Juego::mostrarIntroduccion(){
     mostrarMensaje(
         "Introduccion",
