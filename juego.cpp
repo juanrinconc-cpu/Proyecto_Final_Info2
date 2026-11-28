@@ -53,7 +53,7 @@ void Juego::cargarRecursos(){
     grafica->cargarImagen("guerrillero_saltando", ":/imagenes/guerrillero_saltando.png");
     grafica->cargarImagen("guerrillero_disparando", ":/imagenes/guerrillero_disparando.png");
 
-    grafica->cargarImagen("alimentos", ":/imagenes/alimentos.png");
+    grafica->cargarImagen("alimento", ":/imagenes/alimento.png");
     grafica->cargarImagen("proyectil", ":/imagenes/proyectil.png");
     grafica->cargarImagen("mula", ":/imagenes/mula.png");
     grafica ->cargarImagen("mortero", ":/imagenes/mortero.png");

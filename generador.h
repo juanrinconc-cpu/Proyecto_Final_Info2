@@ -45,8 +45,8 @@ public:
 
     // Generacion de personajes
     Campesino* generarCampesino(double x);
-    Militar* generarMilitar(double x);
-    Guerrillero* generarGuerrillero(double x);
+    Militar* generarMilitar(double x, double intervaloDisparo = 0.8);
+    Guerrillero* generarGuerrillero(double x, double intervaloDisparo = 1.2);
 
     // Generacion de alimentos
     Alimento* generarAlimento();

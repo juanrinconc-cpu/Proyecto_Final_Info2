@@ -4,23 +4,30 @@
 #include <QGraphicsView>
 #include <QKeyEvent>
 #include <set>
-#include "Personaje.h"
-#include "Fisica.h"
+#include <vector>
+#include "personaje.h"
+#include "fisica.h"
+
 using namespace std;
 
-class Control : public QGraphicsView // Herencia de Qt para uso del teclado
-{
+class Control : public QGraphicsView{
 private:
-    set<int> teclasPresionadas; // Contenedor STL que almacena las teclas sin repetirlas
+    set<int> teclasPresionadas;
 
 protected:
-    void keyPressEvent(QKeyEvent *evento);
-    void keyReleaseEvent(QKeyEvent *evento);
+    // Captura de eventos del teclado
+    void keyPressEvent(QKeyEvent *evento) override;
+    void keyReleaseEvent(QKeyEvent *evento) override;
 
 public:
     Control();
+
+    // Consulta y procesamiento de controles
     bool teclaPresionada(int tecla);
-    void procesarMovimiento(Personaje *personaje, Fisica *fisica);
+
+    void procesarMovimiento(Personaje *personaje, Fisica *fisica,
+                            const vector<Entidad*> &plataformas = {});
+
     bool solicitarDisparo();
     void limpiarTeclas();
 };

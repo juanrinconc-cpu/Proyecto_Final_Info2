@@ -44,16 +44,16 @@ Campesino* Generador::generarCampesino(double x){
     return campesino;
 }
 
-Militar* Generador::generarMilitar(double x){
-    Militar *militar = new Militar(65, 120, 100, 200, 400, 0.8);
+Militar* Generador::generarMilitar(double x, double intervaloDisparo){
+    Militar *militar = new Militar(65, 120, 100, 200, 400, intervaloDisparo);
 
     militar->setPos(x, suelo - militar->getAlto());
 
     return militar;
 }
 
-Guerrillero* Generador::generarGuerrillero(double x){
-    Guerrillero *guerrillero = new Guerrillero(65, 120, 100, 180, 400, 1.2, 3);
+Guerrillero* Generador::generarGuerrillero(double x, double intervaloDisparo){
+    Guerrillero *guerrillero = new Guerrillero(65, 120, 100, 180, 400, intervaloDisparo, 3);
 
     guerrillero->setPos(x, suelo - guerrillero->getAlto());
 

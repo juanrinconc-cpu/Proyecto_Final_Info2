@@ -4,6 +4,7 @@ Nivel::Nivel(Grafica *grafica, Sonidos *sonidos, double ancho, double alto, doub
     : fisica(ancho, alto, suelo, 900), generador(ancho, suelo, 1){
     this->grafica = grafica;
     this->sonidos = sonidos;
+    sueloEscenario = suelo;
     jugador = nullptr;
     tiempoTranscurrido = 0;
     terminado = false;
@@ -22,34 +23,47 @@ void Nivel::agregarPersonaje(Personaje *personaje){
     }
 }
 
-void Nivel::agregarAgente(Personaje *personaje, double distancia, double intervalo){
+void Nivel::agregarAgente(Personaje *personaje, double distancia, double intervalo,AgenteInteligente::Comportamiento comportamiento){
     if (personaje != nullptr){
-        AgenteInteligente *agente = new AgenteInteligente(personaje, distancia, intervalo);
+        AgenteInteligente *agente = new AgenteInteligente(personaje, distancia, intervalo, comportamiento);
         agentes.push_back(agente);
     }
 }
 
-void Nivel::agregarProyectil(Generador::Proyectil *proyectil){
+void Nivel::agregarProyectil(Generador::Proyectil *proyectil, Personaje *personaje){
     if (proyectil == nullptr){
         return;
     }
 
     proyectiles.push_back(proyectil);
 
-    grafica->asignarImagen(proyectil, "proyectil");
+    if (proyectil->esParabolico()){
+        grafica->asignarImagen(proyectil, "mortero");
+    }
+    else{
+        grafica->asignarImagen(proyectil, "proyectil");
+    }
+
     grafica->agregarEntidad(proyectil);
 
-    qDebug() << "Proyectil generado:" << proyectil->pos();
-    qDebug() << "Imagen:" << proyectil->pixmap().size();
-    qDebug() << "Visible:" << proyectil->isVisible();
-    qDebug() << "En escena:" << (proyectil->scene() != nullptr);
+    if (personaje != nullptr){
+        tiemposDisparo[personaje] = 0.2;
+    }
 
     sonidos->reproducirEfecto("disparo");
 }
 
+void Nivel::agregarPlataforma(Entidad *plataforma){
+    if (plataforma != nullptr){
+        plataformas.push_back(plataforma);
+        grafica->dibujarPlataforma(plataforma);
+        grafica->agregarEntidad(plataforma);
+    }
+}
+
 void Nivel::actualizarJugador(){
     if (jugador != nullptr && jugador->estaActiva()){
-        grafica->procesarMovimiento(jugador, &fisica);
+        grafica->procesarMovimiento(jugador, &fisica, plataformas);
     }
 }
 
@@ -63,10 +77,10 @@ void Nivel::actualizarAgentes(double tiempo){
             Guerrillero *guerrillero = dynamic_cast<Guerrillero*>(personaje);
 
             if (militar != nullptr){
-                agregarProyectil(generador.generarProyectil(militar));
+                agregarProyectil(generador.generarProyectil(militar), militar);
             }
             else if (guerrillero != nullptr){
-                agregarProyectil(generador.generarProyectil(guerrillero));
+                agregarProyectil(generador.generarProyectil(guerrillero), guerrillero);
             }
         }
     }
@@ -86,13 +100,28 @@ void Nivel::actualizarDisparos(double tiempo){
             }
         }
     }
+
+    for (auto it = tiemposDisparo.begin(); it != tiemposDisparo.end();){
+        it->second = it->second - tiempo;
+
+        if (it->second <= 0){
+            it = tiemposDisparo.erase(it);
+        }
+        else{
+            it++;
+        }
+    }
 }
 
 void Nivel::actualizarFisica(double tiempo){
     for (unsigned long long i = 0; i < personajes.size(); i++){
         if (personajes[i]->estaActiva()){
+            double posicionAnteriorY = personajes[i]->y();
             fisica.aplicarGravedad(personajes[i], tiempo);
             fisica.mover(personajes[i], tiempo);
+            if (personajes[i] == jugador){
+                fisica.resolverPlataformas(personajes[i],posicionAnteriorY,plataformas);
+            }
             fisica.verificarLimites(personajes[i]);
         }
     }
@@ -109,9 +138,21 @@ void Nivel::actualizarFisica(double tiempo){
 
     for (unsigned long long i = 0; i < proyectiles.size(); i++){
         if (proyectiles[i]->estaActiva()){
+            if (proyectiles[i]->esParabolico()){
+                fisica.aplicarGravedad(proyectiles[i], tiempo);
+            }
+
             fisica.mover(proyectiles[i], tiempo);
 
-            if (fisica.fueraDelEscenario(proyectiles[i])){
+            if (fisica.colisionConPlataformas(proyectiles[i], plataformas)){
+                proyectiles[i]->desactivar();
+            }
+            else if (fisica.fueraDelEscenario(proyectiles[i])){
+                proyectiles[i]->desactivar();
+            }
+            else if (proyectiles[i]->esParabolico() &&
+                     proyectiles[i]->y() + proyectiles[i]->getAlto() >= sueloEscenario){
+
                 proyectiles[i]->desactivar();
             }
         }
@@ -121,15 +162,20 @@ void Nivel::actualizarFisica(double tiempo){
 void Nivel::actualizarGrafica(){
     for (unsigned long long i = 0; i < personajes.size(); i++){
         if (personajes[i]->estaActiva()){
-            grafica->actualizarPersonaje(personajes[i]);
+            bool disparando = tiemposDisparo.count(personajes[i]) > 0;
+            grafica->actualizarPersonaje(personajes[i], disparando);
+        }
+    }
+
+    for (unsigned long long i = 0; i < proyectiles.size(); i++){
+        if (proyectiles[i]->estaActiva() &&
+            proyectiles[i]->esParabolico()){
+            grafica->actualizarMortero(proyectiles[i]);
         }
     }
 
     if (jugador != nullptr){
-        grafica->actualizarSalud(
-            jugador->getSalud(),
-            jugador->getSaludMaxima()
-            );
+        grafica->actualizarSalud(jugador->getSalud(),jugador->getSaludMaxima());
     }
 
     actualizarObjetivo();
@@ -148,8 +194,8 @@ void Nivel::eliminarInactivos(){
 
     for (auto it = personajes.begin(); it != personajes.end();){
         if (!(*it)->estaActiva() && *it != jugador){
+            tiemposDisparo.erase(*it);
             grafica->retirarEntidad(*it);
-
             delete *it;
             it = personajes.erase(it);
         }
@@ -176,6 +222,18 @@ void Nivel::eliminarInactivos(){
 
             delete *it;
             it = proyectiles.erase(it);
+        }
+        else{
+            it++;
+        }
+    }
+
+    for (auto it = plataformas.begin(); it != plataformas.end();){
+        if (!(*it)->estaActiva()){
+            grafica->retirarEntidad(*it);
+
+            delete *it;
+            it = plataformas.erase(it);
         }
         else{
             it++;
@@ -220,8 +278,11 @@ void Nivel::limpiar(){
 
     agentes.clear();
 
+    tiemposDisparo.clear();
+
     for (unsigned long long i = 0; i < personajes.size(); i++){
         grafica->retirarEntidad(personajes[i]);
+
         delete personajes[i];
     }
 
@@ -229,6 +290,7 @@ void Nivel::limpiar(){
 
     for (unsigned long long i = 0; i < alimentos.size(); i++){
         grafica->retirarEntidad(alimentos[i]);
+
         delete alimentos[i];
     }
 
@@ -236,14 +298,25 @@ void Nivel::limpiar(){
 
     for (unsigned long long i = 0; i < proyectiles.size(); i++){
         grafica->retirarEntidad(proyectiles[i]);
+
         delete proyectiles[i];
     }
 
     proyectiles.clear();
 
+    for (unsigned long long i = 0; i < plataformas.size(); i++){
+        grafica->retirarEntidad(plataformas[i]);
+
+        delete plataformas[i];
+    }
+
+    plataformas.clear();
+
     jugador = nullptr;
     terminado = true;
+
     sonidos->detenerMusica();
     sonidos->detenerEfectos();
+
     grafica->limpiarEscena();
 }

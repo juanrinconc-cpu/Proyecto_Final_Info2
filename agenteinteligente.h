@@ -1,21 +1,31 @@
 #ifndef AGENTEINTELIGENTE_H
 #define AGENTEINTELIGENTE_H
 
-#include "Personaje.h"
-#include "Campesino.h"
-#include "Militar.h"
-#include "Guerrillero.h"
+
+#include "personaje.h"
+#include "campesino.h"
+#include "militar.h"
+#include "guerrillero.h"
 #include <vector>
+#include <random>
+#include <cmath>
+
 using namespace std;
 
 class AgenteInteligente{
 public:
-    // Estados que representan el comportamiento del agente inteligente
     enum Estado{
         QUIETO,
         PATRULLANDO,
         HUYENDO,
-        ATACANDO
+        ATACANDO,
+        PERSIGUIENDO
+    };
+
+    enum Comportamiento{
+        NORMAL,
+        FIJO,
+        LADRON
     };
 
 private:
@@ -24,16 +34,27 @@ private:
     double distanciaDeteccion;
     double tiempoDecision;
     double intervaloDecision;
-    double calcularDistancia(Personaje *otro);
+    Comportamiento comportamiento;
+
+    // Deteccion de personajes
+    double calcularDistancia(Personaje *objetivo);
+    Personaje* detectarPeligro(const vector<Personaje*> &personajes);
+    Personaje* buscarCampesino(const vector<Personaje*> &personajes);
+
+    // Comportamientos del agente
     void patrullar();
     void huir(Personaje *peligro);
     void detenerse();
-    Personaje *detectarPeligro(const std::vector<Personaje*> &personajes); // Consulta los personajes sin copiar el contenedor STL
+    void perseguir(Personaje *objetivo);
+    void atacarFijo();
 
 public:
-    AgenteInteligente(Personaje *personaje,double distanciaDeteccion,double intervaloDecision);
-    void actualizar(double tiempo,const std::vector<Personaje*> &personajes);
-    Personaje *getPersonaje();
+    AgenteInteligente(Personaje *personaje, double distanciaDeteccion,double intervaloDecision,Comportamiento comportamiento = NORMAL);
+
+    // Actualizacion del agente
+    void actualizar(double tiempo, const vector<Personaje*> &personajes);
+
+    Personaje* getPersonaje();
     Estado getEstado();
     bool solicitarDisparo();
 };

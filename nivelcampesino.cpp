@@ -1,35 +1,43 @@
 #include "nivelcampesino.h"
 
-NivelCampesino::NivelCampesino(Grafica *grafica, Sonidos *sonidos, double ancho, double alto, double suelo)
+
+NivelCampesino::NivelCampesino(Grafica *grafica, Sonidos *sonidos,double ancho, double alto, double suelo)
     : Nivel(grafica, sonidos, ancho, alto, suelo){
+
     metaAlimentos = 20;
     intervaloAlimentos = 1.5;
     tiempoAlimentos = 0;
+    intervaloMorteros = 6;
+    tiempoMorteros = 0;
 }
 
 void NivelCampesino::iniciar(){
-    double ancho = grafica->getEscena()->width();
-
     grafica->establecerFondo(":/imagenes/fondo_campesino.png");
+    double ancho = grafica->getEscena()->width();
+    Campesino *campesino = generador.generarCampesino(ancho / 2 - 27.5);
+    jugador = campesino;
+    agregarPersonaje(campesino);
+    Militar *militar = generador.generarMilitar(20, 1);
+    militar->setDireccion(1);
 
-    jugador = generador.generarCampesino(ancho * 0.5 - 20);
-    agregarPersonaje(jugador);
+    agregarPersonaje(militar);
+    agregarAgente(militar, 150, 2, AgenteInteligente::FIJO);
 
-    Guerrillero *guerrillero1 = generador.generarGuerrillero(ancho * 0.10);
-    Guerrillero *guerrillero2 = generador.generarGuerrillero(ancho * 0.70);
+    Guerrillero *guerrillero = generador.generarGuerrillero(ancho - 85, 1);
+    guerrillero->setDireccion(-1);
 
-    Militar *militar1 = generador.generarMilitar(ancho * 0.25);
-    Militar *militar2 = generador.generarMilitar(ancho * 0.85);
+    agregarPersonaje(guerrillero);
+    agregarAgente(guerrillero, 150, 2, AgenteInteligente::FIJO);
 
-    agregarPersonaje(guerrillero1);
-    agregarPersonaje(guerrillero2);
-    agregarPersonaje(militar1);
-    agregarPersonaje(militar2);
+    Guerrillero *ladron = generador.generarGuerrillero(150);
 
-    agregarAgente(guerrillero1, 150, 2.0);
-    agregarAgente(guerrillero2, 150, 2.5);
-    agregarAgente(militar1, 150, 3.0);
-    agregarAgente(militar2, 150, 3.5);
+    ladron->setLadron(true);
+    ladron->setDireccion(1);
+
+    agregarPersonaje(ladron);
+    agregarAgente(ladron, 150, 2, AgenteInteligente::LADRON);
+
+    crearPlataformas();
 
     generarAlimento();
 
@@ -38,21 +46,66 @@ void NivelCampesino::iniciar(){
     sonidos->reproducirMusica("qrc:/sonidos/ambiente_campesino.mp3");
 }
 
+void NivelCampesino::crearPlataformas(){
+    Entidad *plataformaIzquierda =generador.generarPlataforma(200, sueloEscenario - 150, 180, 22);
+    Entidad *plataformaCentral =generador.generarPlataforma(400, sueloEscenario - 80, 200, 12);
+    Entidad *plataformaDerecha =generador.generarPlataforma(620, sueloEscenario - 150, 180, 22);
+
+    agregarPlataforma(plataformaIzquierda);
+    agregarPlataforma(plataformaCentral);
+    agregarPlataforma(plataformaDerecha);
+}
+
 void NivelCampesino::generarAlimento(){
     Generador::Alimento *alimento = generador.generarAlimento();
 
-    alimentos.push_back(alimento);
+    if (alimento != nullptr){
+        alimentos.push_back(alimento);
 
-    grafica->asignarImagen(alimento, "alimentos");
-    grafica->agregarEntidad(alimento);
+        grafica->asignarImagen(alimento, "alimento");
+        grafica->agregarEntidad(alimento);
+    }
+}
+
+void NivelCampesino::generarMortero(){
+    double ancho = grafica->getEscena()->width();
+
+    static random_device dispositivo;
+    static mt19937 motor(dispositivo());
+    uniform_int_distribution<int> distribucion(0, 1);
+    int lado = distribucion(motor);
+
+    double x;
+    double y = sueloEscenario - 120;
+    int direccion;
+
+    if (lado == 0){
+        x = 85;
+        direccion = 1;
+    }
+    else{
+        x = ancho - 125;
+        direccion = -1;
+    }
+
+    Generador::Proyectil *mortero =generador.generarMortero(x, y, direccion);
+    agregarProyectil(mortero);
 }
 
 void NivelCampesino::procesarEventos(double tiempo){
     tiempoAlimentos = tiempoAlimentos + tiempo;
+    tiempoMorteros = tiempoMorteros + tiempo;
 
     if (tiempoAlimentos >= intervaloAlimentos){
         generarAlimento();
+
         tiempoAlimentos = tiempoAlimentos - intervaloAlimentos;
+    }
+
+    if (tiempoMorteros >= intervaloMorteros){
+        generarMortero();
+
+        tiempoMorteros = tiempoMorteros - intervaloMorteros;
     }
 }
 
@@ -66,6 +119,7 @@ void NivelCampesino::procesarRecoleccion(){
     for (unsigned long long i = 0; i < alimentos.size(); i++){
         if (fisica.detectarColision(campesino, alimentos[i])){
             campesino->recolectarAlimentos(alimentos[i]->getCantidad());
+
             alimentos[i]->desactivar();
 
             sonidos->reproducirEfecto("recoleccion");
@@ -81,15 +135,17 @@ void NivelCampesino::procesarRobos(){
     }
 
     for (unsigned long long i = 0; i < personajes.size(); i++){
-        Guerrillero *guerrillero = dynamic_cast<Guerrillero*>(personajes[i]);
+        Guerrillero *guerrillero =dynamic_cast<Guerrillero*>(personajes[i]);
 
-        if (guerrillero != nullptr && guerrillero->estaActiva()){
-            if (fisica.detectarColision(campesino, guerrillero)){
-                int alimentosAntes = campesino->getAlimentos();
+        if (guerrillero != nullptr &&guerrillero->estaActiva() && guerrillero->esLadron()){
+
+            if (fisica.estaEnSuelo(campesino) && fisica.detectarColision(guerrillero, campesino)){
+
+                int alimentosAnteriores = campesino->getAlimentos();
 
                 guerrillero->robarAlimentos(campesino);
 
-                if (campesino->getAlimentos() < alimentosAntes){
+                if (campesino->getAlimentos() < alimentosAnteriores){
                     sonidos->reproducirEfecto("robo");
                 }
             }
@@ -146,7 +202,11 @@ void NivelCampesino::verificarResultado(){
 }
 
 void NivelCampesino::actualizarObjetivo(){
-    grafica->actualizarObjetivo(QString("Alimentos: %1/%2").arg(getAlimentosRecolectados()).arg(metaAlimentos));
+    grafica->actualizarObjetivo(
+        QString("Alimentos: %1/%2")
+            .arg(getAlimentosRecolectados())
+            .arg(metaAlimentos)
+        );
 }
 
 int NivelCampesino::getAlimentosRecolectados(){

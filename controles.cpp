@@ -20,7 +20,7 @@ bool Control::teclaPresionada(int tecla){
     return teclasPresionadas.count(tecla) > 0;
 }
 
-void Control::procesarMovimiento(Personaje *personaje, Fisica *fisica){
+void Control::procesarMovimiento(Personaje *personaje, Fisica *fisica,const vector<Entidad*> &plataformas){
     if (personaje == nullptr || fisica == nullptr){
         return;
     }
@@ -29,10 +29,8 @@ void Control::procesarMovimiento(Personaje *personaje, Fisica *fisica){
         return;
     }
 
-
-    if (teclaPresionada(Qt::Key_S)){ // Control de la postura agachado
-        if (!personaje->estaAgachado())
-        {
+    if (teclaPresionada(Qt::Key_S)){
+        if (!personaje->estaAgachado()){
             personaje->agacharse();
             fisica->ajustarPostura(personaje);
         }
@@ -44,21 +42,22 @@ void Control::procesarMovimiento(Personaje *personaje, Fisica *fisica){
         }
     }
 
-    if (teclaPresionada(Qt::Key_A) && !teclaPresionada(Qt::Key_D)){ // Movimiento horizontal
+    double velocidad = personaje->getVelocidadMovimiento();
+
+    if (teclaPresionada(Qt::Key_A) && !teclaPresionada(Qt::Key_D)){
+        personaje->setVelocidadX(-velocidad);
         personaje->setDireccion(-1);
-        personaje->setVelocidadX(-personaje->getVelocidadMovimiento());
     }
     else if (teclaPresionada(Qt::Key_D) && !teclaPresionada(Qt::Key_A)){
+        personaje->setVelocidadX(velocidad);
         personaje->setDireccion(1);
-        personaje->setVelocidadX(personaje->getVelocidadMovimiento());
     }
     else{
         personaje->setVelocidadX(0);
     }
 
-    // Salto del personaje
     if (teclaPresionada(Qt::Key_W) && !personaje->estaAgachado()){
-        fisica->saltar(personaje, personaje->getImpulsoSalto());
+        fisica->saltar(personaje, personaje->getImpulsoSalto(), plataformas);
     }
 }
 
