@@ -22,5 +22,7 @@
         <file alias="alimento.png">alimentos.png</file>
         <file alias="ladron.png">Guerrillero2.png</file>
         <file alias="mortero.png">mortero.png</file>
+        <file alias="campesino_acostado.png">Campesino_acostado.png</file>
+        <file alias="militar_acostado.png">Militar_acostado.png</file>
     </qresource>
 </RCC>

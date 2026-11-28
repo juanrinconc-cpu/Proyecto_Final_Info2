@@ -73,13 +73,17 @@ void Nivel::actualizarAgentes(double tiempo){
         agentes[i]->actualizar(tiempo, personajes);
 
         if (agentes[i]->solicitarDisparo()){
+            if (dynamic_cast<Militar*>(jugador) != nullptr &&tiempoTranscurrido < 5){
+                continue;
+            }
+
             Personaje *personaje = agentes[i]->getPersonaje();
 
             Militar *militar = dynamic_cast<Militar*>(personaje);
             Guerrillero *guerrillero = dynamic_cast<Guerrillero*>(personaje);
 
             if (militar != nullptr){
-                agregarProyectil( generador.generarProyectil(militar), militar);
+                agregarProyectil(generador.generarProyectil(militar), militar);
             }
             else if (guerrillero != nullptr){
                 if (dynamic_cast<Militar*>(jugador) != nullptr){
@@ -166,7 +170,9 @@ void Nivel::actualizarFisica(double tiempo){
 
             fisica.mover(proyectiles[i], tiempo);
 
-            if (fisica.colisionConPlataformas(proyectiles[i], plataformas)){
+            if (proyectiles[i]->esParabolico() &&
+                fisica.colisionConPlataformas(proyectiles[i], plataformas)){
+
                 proyectiles[i]->desactivar();
             }
             else if (fisica.fueraDelEscenario(proyectiles[i])){

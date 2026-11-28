@@ -207,7 +207,12 @@ void Grafica::actualizarPersonaje(Personaje *personaje,  bool disparando){
 
     if (nombre != "ladron"){
         if (personaje->estaAgachado()){
-            imagen = nombre + "_agachado";
+            if (nombre == "campesino" || nombre == "militar"){
+                imagen = nombre + "_acostado";
+            }
+            else{
+                imagen = nombre + "_agachado";
+            }
         }
         else if (disparando &&(nombre == "militar" ||nombre == "guerrillero")){
 
@@ -234,9 +239,8 @@ void Grafica::actualizarPersonaje(Personaje *personaje,  bool disparando){
     double alturaVisual = personaje->getAlturaNormal();
 
     if (personaje->estaAgachado()){
-        alturaVisual *= 0.45;
+        alturaVisual = 90;
     }
-
     sprite = sprite.scaledToHeight(alturaVisual,Qt::SmoothTransformation);
 
     if (personaje->getDireccion() == -1){

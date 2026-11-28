@@ -12,7 +12,7 @@ void NivelMilitar::iniciar(){
 
     double ancho = grafica->getEscena()->width();
 
-    Militar *militar = generador.generarMilitar(ancho * 0.05);
+    Militar *militar = generador.generarMilitar(ancho * 0.05, 0.5);
 
     jugador = militar;
 

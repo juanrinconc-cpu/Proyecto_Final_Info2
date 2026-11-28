@@ -40,12 +40,17 @@ void Juego::cargarRecursos(){
     grafica->cargarImagen("campesino_agachado", ":/imagenes/campesino_agachado.png");
     grafica->cargarImagen("campesino_caminando", ":/imagenes/campesino_caminando.png");
     grafica->cargarImagen("campesino_saltando", ":/imagenes/campesino_saltando.png");
+    grafica->cargarImagen("campesino_acostado", ":/imagenes/campesino_acostado.png");
+
 
     grafica->cargarImagen("militar", ":/imagenes/militar.png");
     grafica->cargarImagen("militar_agachado", ":/imagenes/militar_agachado.png");
     grafica->cargarImagen("militar_caminando", ":/imagenes/militar_caminando.png");
     grafica->cargarImagen("militar_saltando", ":/imagenes/militar_saltando.png");
     grafica->cargarImagen("militar_disparando", ":/imagenes/militar_disparando.png");
+    grafica->cargarImagen("militar_acostado", ":/imagenes/militar_acostado.png");
+
+
 
     grafica->cargarImagen("guerrillero", ":/imagenes/guerrillero.png");
     grafica->cargarImagen("guerrillero_agachado", ":/imagenes/guerrillero_agachado.png");
