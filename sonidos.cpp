@@ -6,47 +6,53 @@ Sonidos::Sonidos(){
     musica = new QMediaPlayer();
     salidaAudio = new QAudioOutput();
     musica->setAudioOutput(salidaAudio);
-    salidaAudio->setVolume(volumenMusica);
     musica->setLoops(QMediaPlayer::Infinite);
+    salidaAudio->setVolume(volumenMusica);
 }
 
 Sonidos::~Sonidos(){
-    detenerMusica();
     detenerEfectos();
+    detenerMusica();
 
     for (auto it = efectos.begin(); it != efectos.end(); it++){
         delete it->second;
     }
     efectos.clear();
+    for (auto it = salidasEfectos.begin(); it != salidasEfectos.end(); it++){
+        delete it->second;
+    }
+    salidasEfectos.clear();
     delete musica;
     delete salidaAudio;
 }
 
-void Sonidos::cargarEfecto(std::string nombre, QString ruta){
+void Sonidos::cargarEfecto(string nombre, QString ruta){
     if (efectos.count(nombre) > 0){
+        efectos[nombre]->stop();
+
         delete efectos[nombre];
+        delete salidasEfectos[nombre];
     }
 
-    QSoundEffect *efecto = new QSoundEffect();
+    QMediaPlayer *efecto = new QMediaPlayer();
+    QAudioOutput *salida = new QAudioOutput();
+
+    efecto->setAudioOutput(salida);
     efecto->setSource(QUrl(ruta));
-    efecto->setVolume(volumenEfectos);
+    efecto->setLoops(1);
+
+    salida->setVolume(volumenEfectos);
+
     efectos[nombre] = efecto;
+    salidasEfectos[nombre] = salida;
 }
 
-void Sonidos::reproducirEfecto(std::string nombre){
+void Sonidos::reproducirEfecto(string nombre){
     if (efectos.count(nombre) > 0){
+        efectos[nombre]->stop();
+        efectos[nombre]->setPosition(0);
         efectos[nombre]->play();
     }
-}
-
-void Sonidos::reproducirMusica(QString ruta){
-    musica->stop();
-    musica->setSource(QUrl(ruta));
-    musica->play();
-}
-
-void Sonidos::detenerMusica(){
-    musica->stop();
 }
 
 void Sonidos::detenerEfectos(){
@@ -55,11 +61,21 @@ void Sonidos::detenerEfectos(){
     }
 }
 
+void Sonidos::reproducirMusica(QString ruta){
+    musica->stop();
+
+    musica->setSource(QUrl(ruta));
+    musica->play();
+}
+
+void Sonidos::detenerMusica(){
+    musica->stop();
+}
+
 void Sonidos::setVolumenEfectos(double volumen){
     if (volumen >= 0 && volumen <= 1){
         volumenEfectos = volumen;
-
-        for (auto it = efectos.begin(); it != efectos.end(); it++){
+        for (auto it = salidasEfectos.begin(); it != salidasEfectos.end(); it++){
             it->second->setVolume(volumenEfectos);
         }
     }

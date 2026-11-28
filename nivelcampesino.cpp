@@ -9,8 +9,8 @@ NivelCampesino::NivelCampesino(Grafica *grafica, Sonidos *sonidos,double ancho, 
     tiempoAlimentos = 0;
     intervaloMorteros = 6;
     tiempoMorteros = 0;
+    mula = nullptr;
 }
-
 void NivelCampesino::iniciar(){
     grafica->establecerFondo(":/imagenes/fondo_campesino.png");
     double ancho = grafica->getEscena()->width();
@@ -39,6 +39,8 @@ void NivelCampesino::iniciar(){
 
     crearPlataformas();
 
+    crearMula();
+
     generarAlimento();
 
     actualizarGrafica();
@@ -66,6 +68,50 @@ void NivelCampesino::generarAlimento(){
         grafica->agregarEntidad(alimento);
     }
 }
+
+void NivelCampesino::crearMula(){
+    mula = new Entidad(140, 110);
+
+    mula->setPos(350, sueloEscenario - mula->getAlto());
+
+    mula->setVelocidadX(40);
+    mula->setVelocidadY(0);
+
+    grafica->asignarImagen(mula, "mula");
+    grafica->agregarEntidad(mula);
+
+    mula->setZValue(-1);
+}
+
+
+
+
+void NivelCampesino::actualizarMula(double tiempo){
+    if (mula == nullptr){
+        return;
+    }
+
+    fisica.mover(mula, tiempo);
+
+    double ancho = grafica->getEscena()->width();
+
+    if (mula->x() <= 100){
+        mula->setX(100);
+        mula->setVelocidadX(40);
+    }
+    else if (mula->x() + mula->getAncho() >= ancho - 100){
+        mula->setX(ancho - 100 - mula->getAncho());
+        mula->setVelocidadX(-40);
+    }
+    QTransform transformacion;
+    if (mula->getVelocidadX() < 0){
+        transformacion.translate(mula->getAncho(), 0);
+        transformacion.scale(-1, 1);
+    }
+    mula->setTransform(transformacion);
+}
+
+
 
 void NivelCampesino::generarMortero(){
     double ancho = grafica->getEscena()->width();
@@ -96,15 +142,14 @@ void NivelCampesino::procesarEventos(double tiempo){
     tiempoAlimentos = tiempoAlimentos + tiempo;
     tiempoMorteros = tiempoMorteros + tiempo;
 
+    actualizarMula(tiempo);
+
     if (tiempoAlimentos >= intervaloAlimentos){
         generarAlimento();
-
         tiempoAlimentos = tiempoAlimentos - intervaloAlimentos;
     }
-
     if (tiempoMorteros >= intervaloMorteros){
         generarMortero();
-
         tiempoMorteros = tiempoMorteros - intervaloMorteros;
     }
 }
@@ -192,7 +237,8 @@ void NivelCampesino::verificarResultado(){
         sonidos->detenerMusica();
         sonidos->reproducirEfecto("derrota");
     }
-    else if (campesino->getAlimentos() >= metaAlimentos){
+    else if (campesino->getAlimentos() >= metaAlimentos &&mula != nullptr && fisica.detectarColision(campesino, mula)){
+
         terminado = true;
         victoria = true;
 
@@ -202,11 +248,20 @@ void NivelCampesino::verificarResultado(){
 }
 
 void NivelCampesino::actualizarObjetivo(){
-    grafica->actualizarObjetivo(
-        QString("Alimentos: %1/%2")
-            .arg(getAlimentosRecolectados())
-            .arg(metaAlimentos)
-        );
+    if (getAlimentosRecolectados() >= metaAlimentos){
+        grafica->actualizarObjetivo(
+            QString("Alimentos: %1/%2 - Busca la mula")
+                .arg(getAlimentosRecolectados())
+                .arg(metaAlimentos)
+            );
+    }
+    else{
+        grafica->actualizarObjetivo(
+            QString("Alimentos: %1/%2")
+                .arg(getAlimentosRecolectados())
+                .arg(metaAlimentos)
+            );
+    }
 }
 
 int NivelCampesino::getAlimentosRecolectados(){

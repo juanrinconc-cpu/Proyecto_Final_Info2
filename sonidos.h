@@ -1,19 +1,18 @@
 #ifndef SONIDOS_H
 #define SONIDOS_H
 
-#include <QSoundEffect>
 #include <QMediaPlayer>
 #include <QAudioOutput>
-#include <QString>
 #include <QUrl>
 #include <map>
 #include <string>
+
 using namespace std;
 
 class Sonidos{
 private:
-
-    map<std::string, QSoundEffect*> efectos; // Contenedo para los efectos sonoros
+    map<string, QMediaPlayer*> efectos;
+    map<string, QAudioOutput*> salidasEfectos;
     QMediaPlayer *musica;
     QAudioOutput *salidaAudio;
     double volumenEfectos;
@@ -21,13 +20,18 @@ private:
 
 public:
     Sonidos();
-    ~Sonidos(); // Liberar la memoria de los efectos de sonido
+    ~Sonidos();
 
-    void cargarEfecto(std::string nombre, QString ruta);
-    void reproducirEfecto(std::string nombre);
+    // Administracion de efectos sonoros
+    void cargarEfecto(string nombre, QString ruta);
+    void reproducirEfecto(string nombre);
+    void detenerEfectos();
+
+    // Administracion de musica
     void reproducirMusica(QString ruta);
     void detenerMusica();
-    void detenerEfectos();
+
+    // Control de volumen
     void setVolumenEfectos(double volumen);
     void setVolumenMusica(double volumen);
 };

@@ -25,8 +25,7 @@ public:
     // Consulta y procesamiento de controles
     bool teclaPresionada(int tecla);
 
-    void procesarMovimiento(Personaje *personaje, Fisica *fisica,
-                            const vector<Entidad*> &plataformas = {});
+    void procesarMovimiento(Personaje *personaje, Fisica *fisica,const vector<Entidad*> &plataformas = {});
 
     bool solicitarDisparo();
     void limpiarTeclas();

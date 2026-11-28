@@ -12,6 +12,7 @@ private:
     double tiempoAlimentos;
     double intervaloMorteros;
     double tiempoMorteros;
+    Entidad *mula;
 
     // Generacion de elementos del escenario
     void generarAlimento();
@@ -22,6 +23,9 @@ private:
     void procesarRecoleccion();
     void procesarRobos();
     void procesarDanio();
+
+    void crearMula();
+    void actualizarMula(double tiempo);
 
 protected:
     // Comportamiento especifico del nivel campesino

@@ -64,10 +64,13 @@ void Nivel::agregarPlataforma(Entidad *plataforma){
 
 void Nivel::actualizarJugador(){
     if (jugador != nullptr && jugador->estaActiva()){
+        double velocidadAnteriorY = jugador->getVelocidadY();
         grafica->procesarMovimiento(jugador, &fisica, plataformas);
+        if (velocidadAnteriorY >= 0 &&jugador->getVelocidadY() < 0){
+            sonidos->reproducirEfecto("salto");
+        }
     }
 }
-
 void Nivel::actualizarAgentes(double tiempo){
     for (unsigned long long i = 0; i < agentes.size(); i++){
         agentes[i]->actualizar(tiempo, personajes);

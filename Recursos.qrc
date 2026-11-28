@@ -18,11 +18,21 @@
         <file alias="militar_disparando.png">Militar disparando.png</file>
         <file alias="militar.png">Militar lateral.png</file>
         <file alias="militar_saltando.png">Militar Saltando.png</file>
-        <file alias="mula.png">Mula.png</file>
         <file alias="alimento.png">alimentos.png</file>
         <file alias="ladron.png">Guerrillero2.png</file>
         <file alias="mortero.png">mortero.png</file>
         <file alias="campesino_acostado.png">Campesino_acostado.png</file>
         <file alias="militar_acostado.png">Militar_acostado.png</file>
+        <file alias="mula.png">mula.png</file>
+    </qresource>
+    <qresource prefix="/sonidos">
+        <file>derrota.mp3</file>
+        <file>victoria.mp3</file>
+        <file>recoleccion.mp3</file>
+        <file>salto.mp3</file>
+        <file>disparo.mp3</file>
+        <file>danio.mp3</file>
+        <file alias="musica_menu.mp3">musica_menu.mp3</file>
+        <file alias="musica_reflexion.mp3">musica_reflexion.mp3</file>
     </qresource>
 </RCC>

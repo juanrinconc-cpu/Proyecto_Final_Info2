@@ -64,13 +64,12 @@ void Juego::cargarRecursos(){
     grafica ->cargarImagen("mortero", ":/imagenes/mortero.png");
     grafica ->cargarImagen("ladron", ":/imagenes/ladron.png");
 
-    sonidos->cargarEfecto("salto", "qrc:/sonidos/salto.wav");
-    sonidos->cargarEfecto("disparo", "qrc:/sonidos/disparo.wav");
-    sonidos->cargarEfecto("recoleccion", "qrc:/sonidos/recoleccion.wav");
-    sonidos->cargarEfecto("danio", "qrc:/sonidos/danio.wav");
-    sonidos->cargarEfecto("robo", "qrc:/sonidos/robo.wav");
-    sonidos->cargarEfecto("victoria", "qrc:/sonidos/victoria.wav");
-    sonidos->cargarEfecto("derrota", "qrc:/sonidos/derrota.wav");
+    sonidos->cargarEfecto("salto", "qrc:/sonidos/salto.mp3");
+    sonidos->cargarEfecto("disparo", "qrc:/sonidos/disparo.mp3");
+    sonidos->cargarEfecto("recoleccion", "qrc:/sonidos/recoleccion.mp3");
+    sonidos->cargarEfecto("danio", "qrc:/sonidos/danio.mp3");
+    sonidos->cargarEfecto("victoria", "qrc:/sonidos/victoria.mp3");
+    sonidos->cargarEfecto("derrota", "qrc:/sonidos/derrota.mp3");
 }
 
 void Juego::mostrarMenu(){
@@ -155,6 +154,7 @@ void Juego::mostrarMenu(){
             connect(boton, &QPushButton::clicked, qApp, &QApplication::quit);
         }
     }
+    sonidos->reproducirMusica("qrc:/sonidos/musica_menu.mp3");
 }
 void Juego::mostrarIntroduccion(){
     mostrarMensaje(
@@ -186,18 +186,19 @@ void Juego::mostrarInstrucciones(){
 }
 
 void Juego::iniciarCampesino(){
+    sonidos->detenerMusica();
+
     eliminarNivel();
 
-    mostrarMensaje(
-        "Perspectiva campesina",
-        QString::fromStdString(historia.getContextoCampesino())
-        );
+    mostrarMensaje("Perspectiva campesina", QString::fromStdString(historia.getContextoCampesino()));
 
     grafica->limpiarEscena();
 
     nivelActual = new NivelCampesino(grafica, sonidos, ancho, alto, suelo);
 
     nivelActual->iniciar();
+
+    sonidos->detenerMusica();
 
     grafica->limpiarTeclas();
     grafica->setFocus();
@@ -206,22 +207,16 @@ void Juego::iniciarCampesino(){
 }
 
 void Juego::iniciarMilitar(){
+    sonidos->detenerMusica();
+
     eliminarNivel();
-
-    mostrarMensaje(
-        "Perspectiva militar",
-        QString::fromStdString(historia.getContextoMilitar())
-        );
-
+    mostrarMensaje("Perspectiva militar",QString::fromStdString(historia.getContextoMilitar()));
     grafica->limpiarEscena();
-
     nivelActual = new NivelMilitar(grafica, sonidos, ancho, alto, suelo);
-
     nivelActual->iniciar();
-
+    sonidos->detenerMusica();
     grafica->limpiarTeclas();
     grafica->setFocus();
-
     temporizador->start(intervalo);
 }
 
@@ -238,7 +233,10 @@ void Juego::actualizar(){
 }
 
 void Juego::finalizarNivel(){
+    sonidos->detenerEfectos();
+    sonidos->detenerMusica();
     temporizador->stop();
+    sonidos->reproducirMusica("qrc:/sonidos/musica_reflexion.mp3");
 
     NivelCampesino *campesino = dynamic_cast<NivelCampesino*>(nivelActual);
     NivelMilitar *militar = dynamic_cast<NivelMilitar*>(nivelActual);
@@ -250,20 +248,9 @@ void Juego::finalizarNivel(){
             campesino->getTiempoTranscurrido()
             );
 
-        mostrarMensaje(
-            "Resultado campesino",
-            QString::fromStdString(estadistica.resumenCampesino())
-            );
+        mostrarMensaje("Resultado campesino",QString::fromStdString(estadistica.resumenCampesino()));
 
-        mostrarMensaje(
-            "Reflexion",
-            QString::fromStdString(
-                historia.resultadoCampesino(
-                    campesino->getVictoria(),
-                    campesino->getAlimentosRecolectados()
-                    )
-                )
-            );
+        mostrarMensaje("Reflexion",QString::fromStdString(historia.resultadoCampesino(campesino->getVictoria(),campesino->getAlimentosRecolectados())));
     }
     else if (militar != nullptr){
         estadistica.registrarMilitar(
@@ -273,35 +260,14 @@ void Juego::finalizarNivel(){
             militar->getTiempoTranscurrido()
             );
 
-        mostrarMensaje(
-            "Resultado militar",
-            QString::fromStdString(estadistica.resumenMilitar())
-            );
+        mostrarMensaje("Resultado militar",QString::fromStdString(estadistica.resumenMilitar()));
 
-        mostrarMensaje(
-            "Consecuencias de tus acciones",
-            QString::fromStdString(
-                historia.resultadoMilitar(
-                    militar->getVictoria(),
-                    militar->getVictimasCiviles()
-                    )
-                )
-            );
+        mostrarMensaje("Consecuencias de tus acciones",QString::fromStdString(historia.resultadoMilitar(militar->getVictoria(),militar->getVictimasCiviles())));
 
-        mostrarMensaje(
-            "Poblacion civil",
-            QString::fromStdString(
-                historia.presentarVictimas(
-                    militar->getHistoriasVictimas()
-                    )
-                )
-            );
+        mostrarMensaje("Poblacion civil", QString::fromStdString(historia.presentarVictimas(militar->getHistoriasVictimas())));
     }
 
-    mostrarMensaje(
-        "Reflexion final",
-        QString::fromStdString(historia.getReflexionFinal())
-        );
+    mostrarMensaje("Reflexion final",QString::fromStdString(historia.getReflexionFinal()));
 
     mostrarMenu();
 }
@@ -311,8 +277,7 @@ void Juego::mostrarEstadisticas(){
 
     texto = texto + "\n\n" + estadistica.resumenMilitar();
 
-    texto = texto + "\n\nTiempo total de juego: " +
-            to_string(int(estadistica.getTiempoTotal())) + " segundos.";
+    texto = texto + "\n\nTiempo total de juego: " +to_string(int(estadistica.getTiempoTotal())) + " segundos.";
 
     mostrarMensaje("Estadisticas", QString::fromStdString(texto));
 }
