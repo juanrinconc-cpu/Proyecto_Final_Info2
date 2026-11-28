@@ -43,7 +43,7 @@ void NivelCampesino::generarAlimento(){
 
     alimentos.push_back(alimento);
 
-    grafica->asignarImagen(alimento, "alimento");
+    grafica->asignarImagen(alimento, "alimentos");
     grafica->agregarEntidad(alimento);
 }
 
@@ -146,11 +146,7 @@ void NivelCampesino::verificarResultado(){
 }
 
 void NivelCampesino::actualizarObjetivo(){
-    grafica->actualizarObjetivo(
-        QString("Alimentos: %1/%2")
-            .arg(getAlimentosRecolectados())
-            .arg(metaAlimentos)
-        );
+    grafica->actualizarObjetivo(QString("Alimentos: %1/%2").arg(getAlimentosRecolectados()).arg(metaAlimentos));
 }
 
 int NivelCampesino::getAlimentosRecolectados(){

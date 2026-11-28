@@ -1,10 +1,14 @@
 #ifndef GENERADOR_H
 #define GENERADOR_H
 
-#include "Entidad.h"
-#include "Campesino.h"
-#include "Militar.h"
-#include "Guerrillero.h"
+#include "entidad.h"
+#include "campesino.h"
+#include "militar.h"
+#include "guerrillero.h"
+
+#include <random>
+
+using namespace std;
 
 class Generador{
 private:
@@ -23,25 +27,39 @@ public:
         int getCantidad();
     };
 
-    class Proyectil : public Entidad
-    {
+    class Proyectil : public Entidad{
     private:
         int danio;
-        int origen; // 1 militar, 2 guerrillero
+        int origen;
+        bool parabolico;
 
     public:
-        Proyectil(double ancho, double alto, int danio, int origen);
+        Proyectil(double ancho, double alto, int danio, int origen, bool parabolico = false);
+
         int getDanio();
         int getOrigen();
+        bool esParabolico();
     };
 
     Generador(double anchoEscenario, double suelo, int valorAlimento);
-    Campesino *generarCampesino(double x);
-    Militar *generarMilitar(double x);
-    Guerrillero *generarGuerrillero(double x);
-    Alimento *generarAlimento();
-    Proyectil *generarProyectil(Militar *militar); // Sobrecarga de acuerdo a el personaje que genera el proyectil
-    Proyectil *generarProyectil(Guerrillero *guerrillero);
+
+    // Generacion de personajes
+    Campesino* generarCampesino(double x);
+    Militar* generarMilitar(double x);
+    Guerrillero* generarGuerrillero(double x);
+
+    // Generacion de alimentos
+    Alimento* generarAlimento();
+
+    // Generacion de proyectiles
+    Proyectil* generarProyectil(Militar *militar);
+    Proyectil* generarProyectil(Guerrillero *guerrillero);
+    Proyectil* generarMortero(double x, double y, int direccion);
+
+    // Generacion de plataformas
+    Entidad* generarPlataforma(double x, double y, double ancho, double alto);
 };
+
+
 
 #endif // GENERADOR_H

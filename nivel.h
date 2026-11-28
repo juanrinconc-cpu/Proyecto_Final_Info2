@@ -7,6 +7,7 @@
 #include "Generador.h"
 #include "AgenteInteligente.h"
 #include <vector>
+#include <QDebug>
 using namespace std;
 
 

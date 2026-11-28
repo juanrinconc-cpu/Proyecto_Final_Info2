@@ -20,5 +20,7 @@
         <file alias="militar_saltando.png">Militar Saltando.png</file>
         <file alias="mula.png">Mula.png</file>
         <file alias="alimentos.png">alimentos.png</file>
+        <file alias="ladron.png">Guerrillero2.png</file>
+        <file alias="mortero.png">mortero.png</file>
     </qresource>
 </RCC>

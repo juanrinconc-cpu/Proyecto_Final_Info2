@@ -11,6 +11,15 @@
 #include <QString>
 #include <map>
 #include <string>
+#include <QTransform>
+#include <QBrush>
+#include <QFont>
+#include <QDebug>
+#include <QImage>
+
+
+#include <QDebug>
+
 using namespace std;
 
 class Grafica : public Control

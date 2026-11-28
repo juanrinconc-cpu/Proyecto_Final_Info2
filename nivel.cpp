@@ -30,12 +30,21 @@ void Nivel::agregarAgente(Personaje *personaje, double distancia, double interva
 }
 
 void Nivel::agregarProyectil(Generador::Proyectil *proyectil){
-    if (proyectil != nullptr){
-        proyectiles.push_back(proyectil);
-        grafica->asignarImagen(proyectil, "proyectil");
-        grafica->agregarEntidad(proyectil);
-        sonidos->reproducirEfecto("disparo");
+    if (proyectil == nullptr){
+        return;
     }
+
+    proyectiles.push_back(proyectil);
+
+    grafica->asignarImagen(proyectil, "proyectil");
+    grafica->agregarEntidad(proyectil);
+
+    qDebug() << "Proyectil generado:" << proyectil->pos();
+    qDebug() << "Imagen:" << proyectil->pixmap().size();
+    qDebug() << "Visible:" << proyectil->isVisible();
+    qDebug() << "En escena:" << (proyectil->scene() != nullptr);
+
+    sonidos->reproducirEfecto("disparo");
 }
 
 void Nivel::actualizarJugador(){
