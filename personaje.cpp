@@ -9,7 +9,7 @@ Personaje::Personaje(double ancho, double alto, int salud, double velocidadMovim
     direccion = 1; // 1 derecha -1 izquierda
     agachado = false;
     alturaNormal = alto;
-    alturaAgachado = alto * 0.5;
+    alturaAgachado = alto * 0.45;
 }
 
 int Personaje::getSalud(){

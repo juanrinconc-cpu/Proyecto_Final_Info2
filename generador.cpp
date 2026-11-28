@@ -24,6 +24,40 @@ Generador::Proyectil::Proyectil(double ancho, double alto, int danio, int origen
     this->parabolico = parabolico;
 }
 
+Generador::Proyectil* Generador::generarProyectil(Guerrillero *guerrillero,Personaje *objetivo){
+    if (guerrillero == nullptr || objetivo == nullptr){
+        return nullptr;
+    }
+
+    if (!objetivo->estaActiva()){
+        return nullptr;
+    }
+
+    Proyectil *proyectil = generarProyectil(guerrillero);
+
+    if (proyectil == nullptr){
+        return nullptr;
+    }
+
+    double x = objetivo->x() + objetivo->getAncho() / 2;
+    double y = objetivo->y() + objetivo->getAlto() / 2;
+
+    double diferenciaX = x - (proyectil->x() + proyectil->getAncho() / 2);
+    double diferenciaY = y - (proyectil->y() + proyectil->getAlto() / 2);
+
+    double distancia = sqrt(diferenciaX * diferenciaX + diferenciaY * diferenciaY);
+
+    if (distancia > 0){
+        proyectil->setVelocidadX(300 * diferenciaX / distancia);
+        proyectil->setVelocidadY(300 * diferenciaY / distancia);
+    }
+
+    return proyectil;
+}
+
+
+
+
 int Generador::Proyectil::getDanio(){
     return danio;
 }
@@ -36,8 +70,8 @@ bool Generador::Proyectil::esParabolico(){
     return parabolico;
 }
 
-Campesino* Generador::generarCampesino(double x){
-    Campesino *campesino = new Campesino(55, 120, 100, 200, 400);
+Campesino* Generador::generarCampesino(double x, int salud){
+    Campesino *campesino = new Campesino(55, 120, salud, 200, 400);
 
     campesino->setPos(x, suelo - campesino->getAlto());
 
@@ -45,7 +79,7 @@ Campesino* Generador::generarCampesino(double x){
 }
 
 Militar* Generador::generarMilitar(double x, double intervaloDisparo){
-    Militar *militar = new Militar(65, 120, 100, 200, 400, intervaloDisparo);
+    Militar *militar = new Militar(65, 120, 100, 200, 550, intervaloDisparo);
 
     militar->setPos(x, suelo - militar->getAlto());
 

@@ -16,6 +16,7 @@ private:
     void procesarDisparoJugador();
     void procesarDanio();
     void registrarVictima(Campesino *campesino);
+    void crearPlataformas();
 
 protected:
     void procesarEventos(double tiempo) override; // Redefinicion de los metodos virtuales puros de Nivel

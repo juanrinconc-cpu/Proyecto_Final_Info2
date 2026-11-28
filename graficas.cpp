@@ -148,7 +148,7 @@ void Grafica::asignarImagen(Entidad *entidad, string nombre){
 
     sprite = sprite.scaled(anchoVisual,altoVisual,Qt::KeepAspectRatio,Qt::SmoothTransformation);
 
-    if (nombre == "proyectil" &&entidad->getVelocidadX() < 0){
+    if (nombre == "proyectil" && entidad->getVelocidadX() < 0 && entidad->getVelocidadY() == 0){
 
         QTransform transformacion;
         transformacion.scale(-1, 1);
@@ -169,7 +169,9 @@ void Grafica::asignarImagen(Entidad *entidad, string nombre){
         entidad->setZValue(2);
     }
 
-    if (nombre == "mortero"){entidad->setTransformOriginPoint(entidad->getAncho() / 2,entidad->getAlto() / 2);
+    if (nombre == "mortero" ||(nombre == "proyectil" && entidad->getVelocidadY() != 0)){
+
+        entidad->setTransformOriginPoint(entidad->getAncho() / 2, entidad->getAlto() / 2);
         actualizarMortero(entidad);
     }
 }
@@ -232,7 +234,7 @@ void Grafica::actualizarPersonaje(Personaje *personaje,  bool disparando){
     double alturaVisual = personaje->getAlturaNormal();
 
     if (personaje->estaAgachado()){
-        alturaVisual *= 0.65;
+        alturaVisual *= 0.45;
     }
 
     sprite = sprite.scaledToHeight(alturaVisual,Qt::SmoothTransformation);

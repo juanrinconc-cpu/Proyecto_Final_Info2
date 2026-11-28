@@ -25,12 +25,15 @@ public:
     enum Comportamiento{
         NORMAL,
         FIJO,
-        LADRON
+        LADRON,
+        PATRULLERO,
+        DEFENSOR
     };
 
 private:
     Personaje *personaje;
     Estado estado;
+    Personaje *objetivo;
     double distanciaDeteccion;
     double tiempoDecision;
     double intervaloDecision;
@@ -53,7 +56,7 @@ public:
 
     // Actualizacion del agente
     void actualizar(double tiempo, const vector<Personaje*> &personajes);
-
+    void setObjetivo(Personaje *objetivo);
     Personaje* getPersonaje();
     Estado getEstado();
     bool solicitarDisparo();

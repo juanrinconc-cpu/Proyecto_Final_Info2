@@ -1,11 +1,12 @@
 #include "agenteinteligente.h"
 
-AgenteInteligente::AgenteInteligente(Personaje *personaje, double distanciaDeteccion, double intervaloDecision, Comportamiento comportamiento){
+AgenteInteligente::AgenteInteligente(Personaje *personaje,double distanciaDeteccion,double intervaloDecision, Comportamiento comportamiento){
     this->personaje = personaje;
     this->distanciaDeteccion = distanciaDeteccion;
     this->intervaloDecision = intervaloDecision;
     this->comportamiento = comportamiento;
 
+    objetivo = nullptr;
     tiempoDecision = intervaloDecision;
     estado = QUIETO;
 
@@ -13,6 +14,7 @@ AgenteInteligente::AgenteInteligente(Personaje *personaje, double distanciaDetec
         tiempoDecision = 0;
     }
 }
+
 
 double AgenteInteligente::calcularDistancia(Personaje *objetivo){
     double distanciaX = objetivo->x() - personaje->x();
@@ -37,6 +39,10 @@ void AgenteInteligente::patrullar(){
         personaje->setVelocidadX(personaje->getVelocidadMovimiento() * direccion);
         estado = PATRULLANDO;
     }
+}
+
+void AgenteInteligente::setObjetivo(Personaje *objetivo){
+    this->objetivo = objetivo;
 }
 
 void AgenteInteligente::huir(Personaje *peligro){
@@ -153,9 +159,7 @@ void AgenteInteligente::atacarFijo(){
     estado = ATACANDO;
 }
 
-void AgenteInteligente::actualizar(
-    double tiempo, const vector<Personaje*> &personajes){
-
+void AgenteInteligente::actualizar(double tiempo, const vector<Personaje*> &personajes){
     if (personaje == nullptr || !personaje->estaActiva()){
         return;
     }
@@ -177,9 +181,7 @@ void AgenteInteligente::actualizar(
         }
 
         if (tiempoDecision < 3){
-            Personaje *objetivo = buscarCampesino(personajes);
-
-            perseguir(objetivo);
+            perseguir(buscarCampesino(personajes));
         }
         else{
             detenerse();
@@ -188,7 +190,38 @@ void AgenteInteligente::actualizar(
         return;
     }
 
-    tiempoDecision += tiempo;
+    if (comportamiento == DEFENSOR){
+        personaje->setVelocidadX(0);
+
+        if (objetivo != nullptr && objetivo->estaActiva()){
+            if (objetivo->x() < personaje->x()){
+                personaje->setDireccion(-1);
+            }
+            else{
+                personaje->setDireccion(1);
+            }
+
+            estado = ATACANDO;
+        }
+        else{
+            detenerse();
+        }
+
+        return;
+    }
+
+    if (comportamiento == PATRULLERO){
+        tiempoDecision = tiempoDecision + tiempo;
+
+        if (tiempoDecision >= intervaloDecision){
+            tiempoDecision = 0;
+            patrullar();
+        }
+
+        return;
+    }
+
+    tiempoDecision = tiempoDecision + tiempo;
 
     if (dynamic_cast<Campesino*>(personaje) != nullptr){
         Personaje *peligro = detectarPeligro(personajes);
@@ -222,7 +255,6 @@ void AgenteInteligente::actualizar(
             }
             else{
                 personaje->setVelocidadX(0);
-
                 estado = ATACANDO;
             }
         }
@@ -238,5 +270,17 @@ AgenteInteligente::Estado AgenteInteligente::getEstado(){
 }
 
 bool AgenteInteligente::solicitarDisparo(){
-    return personaje != nullptr &&personaje->estaActiva() &&comportamiento != LADRON &&estado == ATACANDO;
+    if (personaje == nullptr || !personaje->estaActiva()){
+        return false;
+    }
+
+    if (comportamiento == LADRON){
+        return false;
+    }
+
+    if (comportamiento == PATRULLERO ||comportamiento == DEFENSOR){
+        return objetivo != nullptr && objetivo->estaActiva();
+    }
+
+    return estado == ATACANDO;
 }

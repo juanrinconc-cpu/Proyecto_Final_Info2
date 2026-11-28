@@ -26,6 +26,7 @@ void Nivel::agregarPersonaje(Personaje *personaje){
 void Nivel::agregarAgente(Personaje *personaje, double distancia, double intervalo,AgenteInteligente::Comportamiento comportamiento){
     if (personaje != nullptr){
         AgenteInteligente *agente = new AgenteInteligente(personaje, distancia, intervalo, comportamiento);
+        agente->setObjetivo(jugador);
         agentes.push_back(agente);
     }
 }
@@ -73,14 +74,30 @@ void Nivel::actualizarAgentes(double tiempo){
 
         if (agentes[i]->solicitarDisparo()){
             Personaje *personaje = agentes[i]->getPersonaje();
+
             Militar *militar = dynamic_cast<Militar*>(personaje);
             Guerrillero *guerrillero = dynamic_cast<Guerrillero*>(personaje);
 
             if (militar != nullptr){
-                agregarProyectil(generador.generarProyectil(militar), militar);
+                agregarProyectil( generador.generarProyectil(militar), militar);
             }
             else if (guerrillero != nullptr){
-                agregarProyectil(generador.generarProyectil(guerrillero), guerrillero);
+                if (dynamic_cast<Militar*>(jugador) != nullptr){
+                    if (jugador->estaActiva() &&guerrillero->puedeDisparar()){
+
+                        if (jugador->x() < guerrillero->x()){
+                            guerrillero->setDireccion(-1);
+                        }
+                        else{
+                            guerrillero->setDireccion(1);
+                        }
+
+                        agregarProyectil(generador.generarProyectil(guerrillero, jugador),guerrillero);
+                    }
+                }
+                else{
+                    agregarProyectil(generador.generarProyectil(guerrillero),guerrillero);
+                }
             }
         }
     }
@@ -117,11 +134,16 @@ void Nivel::actualizarFisica(double tiempo){
     for (unsigned long long i = 0; i < personajes.size(); i++){
         if (personajes[i]->estaActiva()){
             double posicionAnteriorY = personajes[i]->y();
+
             fisica.aplicarGravedad(personajes[i], tiempo);
             fisica.mover(personajes[i], tiempo);
-            if (personajes[i] == jugador){
-                fisica.resolverPlataformas(personajes[i],posicionAnteriorY,plataformas);
-            }
+
+            fisica.resolverPlataformas(
+                personajes[i],
+                posicionAnteriorY,
+                plataformas
+                );
+
             fisica.verificarLimites(personajes[i]);
         }
     }

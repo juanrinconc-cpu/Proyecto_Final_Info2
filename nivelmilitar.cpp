@@ -2,27 +2,62 @@
 
 NivelMilitar::NivelMilitar(Grafica *grafica, Sonidos *sonidos, double ancho, double alto, double suelo)
     : Nivel(grafica, sonidos, ancho, alto, suelo){
-    cantidadGuerrilleros = 3;
+    cantidadGuerrilleros = 6;
     cantidadCampesinos = 4;
     victimasCiviles = 0;
 }
 
 void NivelMilitar::iniciar(){
-    double ancho = grafica->getEscena()->width();
-
     grafica->establecerFondo(":/imagenes/fondo_militar.png");
 
-    jugador = generador.generarMilitar(ancho * 0.05);
-    agregarPersonaje(jugador);
+    double ancho = grafica->getEscena()->width();
 
-    for (int i = 0; i < cantidadGuerrilleros; i++){
-        double posicion = ancho * (i + 1.0) / (cantidadGuerrilleros + 1);
+    Militar *militar = generador.generarMilitar(ancho * 0.05);
 
-        Guerrillero *guerrillero = generador.generarGuerrillero(posicion);
+    jugador = militar;
 
-        agregarPersonaje(guerrillero);
-        agregarAgente(guerrillero, 150, 2.0 + i * 0.5);
-    }
+    agregarPersonaje(militar);
+
+    crearPlataformas();
+
+    Guerrillero *patrullero1 = generador.generarGuerrillero(200, 8);
+    Guerrillero *patrullero2 = generador.generarGuerrillero(550, 8);
+
+    patrullero1->setDireccion(1);
+    patrullero2->setDireccion(-1);
+
+    agregarPersonaje(patrullero1);
+    agregarPersonaje(patrullero2);
+
+    agregarAgente(patrullero1, 150, 2, AgenteInteligente::PATRULLERO);
+    agregarAgente(patrullero2, 150, 2, AgenteInteligente::PATRULLERO);
+
+    Guerrillero *defensor1 = generador.generarGuerrillero(700, 10);
+    Guerrillero *defensor2 = generador.generarGuerrillero(ancho - 85, 10);
+
+    defensor1->setDireccion(-1);
+    defensor2->setDireccion(-1);
+
+    agregarPersonaje(defensor1);
+    agregarPersonaje(defensor2);
+
+    agregarAgente(defensor1, 150, 2, AgenteInteligente::DEFENSOR);
+    agregarAgente(defensor2, 150, 2, AgenteInteligente::DEFENSOR);
+
+    Guerrillero *elevado1 = generador.generarGuerrillero(182.5, 12);
+    Guerrillero *elevado2 = generador.generarGuerrillero(752.5, 12);
+
+    elevado1->setPos(182.5, sueloEscenario - 210 - elevado1->getAlto());
+    elevado2->setPos(752.5, sueloEscenario - 210 - elevado2->getAlto());
+
+    elevado1->setDireccion(-1);
+    elevado2->setDireccion(-1);
+
+    agregarPersonaje(elevado1);
+    agregarPersonaje(elevado2);
+
+    agregarAgente(elevado1, 150, 2, AgenteInteligente::DEFENSOR);
+    agregarAgente(elevado2, 150, 2, AgenteInteligente::DEFENSOR);
 
     vector<string> nombres = {
         "Jose",
@@ -32,28 +67,30 @@ void NivelMilitar::iniciar(){
     };
 
     vector<int> hijos = {
-        3, 2, 4, 1
+        3,
+        2,
+        4,
+        1
     };
 
     vector<string> historias = {
-        "Agricultor que sostenia a su familia mediante el cultivo de cafe.",
-        "Campesina que trabajaba en una pequena parcela familiar.",
-        "Trabajador rural que habia vivido toda su vida en la region.",
-        "Madre que buscaba garantizar la educacion de su hijo."
+        "Era un campesino dedicado al cultivo de cafe y al sostenimiento de su familia.",
+        "Trabajaba en una pequena parcela para alimentar a sus hijos.",
+        "Habia dedicado toda su vida al trabajo en el campo.",
+        "Era una madre que trabajaba para garantizar la educacion de su hijo."
     };
 
     for (int i = 0; i < cantidadCampesinos; i++){
-        double posicion = ancho * (i + 1.0) / (cantidadCampesinos + 1);
+        double x = ancho * (i + 1.0) / (cantidadCampesinos + 1);
 
-        Campesino *campesino = generador.generarCampesino(posicion);
+        Campesino *campesino = generador.generarCampesino(x, 20);
 
-        unsigned long long indice = i % nombres.size();
-
-        campesino->setNombre(nombres[indice]);
-        campesino->setCantidadHijos(hijos[indice]);
-        campesino->setHistoriaPersonal(historias[indice]);
+        campesino->setNombre(nombres[i % nombres.size()]);
+        campesino->setCantidadHijos(hijos[i % hijos.size()]);
+        campesino->setHistoriaPersonal(historias[i % historias.size()]);
 
         agregarPersonaje(campesino);
+
         agregarAgente(campesino, 150, 2.5 + i * 0.5);
     }
 
@@ -76,41 +113,40 @@ void NivelMilitar::procesarEventos(double){
 
 void NivelMilitar::procesarDanio(){
     for (unsigned long long i = 0; i < proyectiles.size(); i++){
-        Generador::Proyectil *proyectil = proyectiles[i];
-
-        if (!proyectil->estaActiva()){
+        if (!proyectiles[i]->estaActiva()){
             continue;
         }
 
         for (unsigned long long j = 0; j < personajes.size(); j++){
-            Personaje *personaje = personajes[j];
-
-            if (!personaje->estaActiva()){
+            if (!personajes[j]->estaActiva()){
                 continue;
             }
 
-            Militar *militar = dynamic_cast<Militar*>(personaje);
-            Guerrillero *guerrillero = dynamic_cast<Guerrillero*>(personaje);
-            Campesino *campesino = dynamic_cast<Campesino*>(personaje);
+            Militar *militar = dynamic_cast<Militar*>(personajes[j]);
+            Guerrillero *guerrillero = dynamic_cast<Guerrillero*>(personajes[j]);
+            Campesino *campesino = dynamic_cast<Campesino*>(personajes[j]);
 
-            int origen = proyectil->getOrigen();
+            int origen = proyectiles[i]->getOrigen();
 
             if (origen == 1 && militar != nullptr){
                 continue;
             }
 
-            if (origen == 2 && guerrillero != nullptr){
+            if (origen == 2 && (guerrillero != nullptr || campesino != nullptr)){
+
                 continue;
             }
 
-            if (fisica.detectarColision(proyectil, personaje)){
-                personaje->recibirDanio(proyectil->getDanio());
+            if (fisica.detectarColision(proyectiles[i], personajes[j])){
+                personajes[j]->recibirDanio(proyectiles[i]->getDanio());
 
-                proyectil->desactivar();
+                proyectiles[i]->desactivar();
 
                 sonidos->reproducirEfecto("danio");
 
-                if (campesino != nullptr && origen == 1 && !campesino->estaVivo()){
+                if (campesino != nullptr && origen == 1 &&
+                    !campesino->estaVivo()){
+
                     registrarVictima(campesino);
                 }
 
@@ -193,4 +229,20 @@ void NivelMilitar::actualizarObjetivo(){
             .arg(getGuerrillerosRestantes())
             .arg(victimasCiviles)
         );
+}
+
+void NivelMilitar::crearPlataformas(){
+
+    Entidad *plataformaCentral =generador.generarPlataforma(450, sueloEscenario - 70, 100, 6);
+    Entidad *plataformaIntermediaIzquierda =generador.generarPlataforma(310, sueloEscenario - 140, 130, 16);
+    Entidad *plataformaIntermediaDerecha =generador.generarPlataforma(560, sueloEscenario - 140, 130, 16);
+    Entidad *plataformaSuperiorIzquierda =generador.generarPlataforma(130, sueloEscenario - 210, 170, 16);
+    Entidad *plataformaSuperiorDerecha =generador.generarPlataforma(700, sueloEscenario - 210, 170, 16);
+
+    agregarPlataforma(plataformaCentral);
+    agregarPlataforma(plataformaIntermediaIzquierda);
+    agregarPlataforma(plataformaIntermediaDerecha);
+    agregarPlataforma(plataformaSuperiorIzquierda);
+    agregarPlataforma(plataformaSuperiorDerecha);
+
 }
